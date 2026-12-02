@@ -1,0 +1,11 @@
+# Local secrets and environments — never commit.
+.env
+.venv/
+.pixi/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+
+# Notebook checkpoints
+.ipynb_checkpoints/

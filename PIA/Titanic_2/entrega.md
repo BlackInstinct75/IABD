@@ -1,0 +1,16 @@
+# Entrega PIA: Titanic y pipeline
+
+- **Nombre:** Francisco Javier Porta Borge
+- **Fecha:** 02/12/2026
+- **Origen real del CSV utilizado (descarga de SBD o copia de respaldo):** Descarga de SBD.
+- **Ruta que muestra el cuaderno al cargar el CSV:** `titanic.csv` (en la misma carpeta que el cuaderno)
+- **SHA-256 mostrado por el cuaderno:** `8331e5a2532f5fdb66153a8fc053df08a7dc9d2584f246c7fb1752f0a7139ca5`
+- **¿Coincide con `8331e5a2532f5fdb66153a8fc053df08a7dc9d2584f246c7fb1752f0a7139ca5`?** Sí, coincide exactamente.
+- **Variables y objetivo; por qué se separa train de test antes de ajustar:** Variables: `Age` y `Fare` (numéricas) y `Sex` (categórica). Objetivo: `Survived`, que no entra en `X` para evitar fuga de información. Se separa en train (712) y test (179), estratificado y con semilla 42, **antes** de ajustar nada, para que test siga siendo un conjunto no visto que dé una estimación honesta; si imputador, escalador o codificador aprendieran con las 891 filas, la información de test se filtraría al modelo.
+- **Qué aprende cada parte del preprocesado y de qué conjunto:** Todo se aprende solo de train. `SimpleImputer`: la mediana de `Age` (28.5) y de `Fare` (14.4542). `StandardScaler`: media y desviación de `Age` (29.5561 / 13.0161) y `Fare` (31.8198 / 48.0253), calculadas tras imputar. `OneHotEncoder`: las categorías `female` y `male` de `Sex`. `transform` solo aplica lo aprendido sin reajustar.
+- **Exactitud de la base y del modelo; interpretación:** Base (`DummyClassifier`, clase mayoritaria): 0.615. Modelo (regresión logística): 0.777 sobre test, con matriz de confusión [[93, 17], [23, 46]]. El modelo mejora unos 16 puntos a la base, así que aprende algo útil con solo tres variables, y esa exactitud viene de pasajeros que no participaron en el ajuste.
+- **Qué ocurrió con la categoría no vista:** A un pasajero de test le cambié `Sex` a `"Z"`. No hubo error gracias a `handle_unknown="ignore"`: las columnas `Sex_female` y `Sex_male` quedaron a 0 y el modelo decidió con `Age` y `Fare`, prediciendo la clase 0 (probabilidades [0.5453, 0.4547]). El pipeline lo hace sin avisar.
+- **Comparación mediana/media: valores aprendidos, fila fija y predicciones observadas:** Fila fija (índice 241): `Age` ausente, `Fare` 15.5, `Sex` female. Medianas aprendidas: `Age` 28.5, `Fare` 14.4542. Medias aprendidas: `Age` 29.8077, `Fare` 31.8198. Predicción A (mediana): clase 1, [0.3188, 0.6812]. Predicción B (media): clase 1, [0.322, 0.678]. Solo cambia la columna preparada `numericas__Age`: -0.0811 con mediana frente a 0.0 con media (el valor imputado coincide con la media del escalador). La comparación no usa la exactitud de test para no elegir con el conjunto reservado.
+- **Conclusión y limitación:** El pipeline con `ColumnTransformer` aprende todo solo de train y aplica lo mismo a test y a datos nuevos, evitando fuga de información. Con `Age`, `Fare` y `Sex` el modelo supera claramente a la base (0.777 frente a 0.615). Limitaciones: solo tres variables, una única partición de 179 pasajeros para evaluar, y la mediana/media no se puede elegir con test: haría falta validación dentro de train (por ejemplo, validación cruzada).
+- **Declaración de uso de IA:** herramientas usadas y para qué, o «No he utilizado IA»: No he utilizado IA
+No incluyas datos, credenciales, claves ni tokens.
